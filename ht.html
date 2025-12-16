@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AWS Cloud MCQ Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 1200px;
+      width: 95%;
+      margin: 20px auto;
+      background: #fff;
+      padding: 25px 30px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      color: #232f3e;
+    }
+    .controls {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .question {
+      margin-bottom: 25px;
+      padding: 15px 20px;
+      border-bottom: 1px solid #ddd;
+    }
+    label {
+      display: block;
+      margin: 6px 0;
+      cursor: pointer;
+    }
+    button {
+      background: #ff9900;
+      border: none;
+      color: #000;
+      padding: 8px 14px;
+      font-size: 14px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #e68a00;
+    }
+    .result {
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .correct { color: green; }
+    .wrong { color: red; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>AWS Cloud MCQ – Interactive Quiz</h1>
+
+  <div class="controls">
+    <label>
+      <input type="checkbox" id="shuffleToggle" checked>
+      Shuffle Questions
+    </label>
+    <br>
+    <button onclick="loadQuiz()">Reload Quiz</button>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="controls">
+    <button onclick="checkAll()">Check All Answers</button>
+  </div>
+</div>
+
+<script>
+  const originalQuestions = [
+  { q: "1. Within the AWS shared responsibility model, which responsibilities does AWS have?", options: ["Obtaining industry certifications and independent third-party attestations","Securing the hardware, software, facilities, and networks that run AWS services","Configuration of the operating system, network, and firewall","Providing client-side data encryption and data integrity authentication"], answer: [0,1] },
+  { q: "2. You can use Amazon S3 with your web application to:", options: ["Store static content such as images, video, CSS, JavaScript","Distribute static and dynamic web content","Host a robust CDN"], answer: [0] },
+  { q: "3. What can AWS edge locations be used for?", options: ["Hosting applications","Running NoSQL database caching services","Reducing the load on the origin by caching responses","Delivering content with low latency"], answer: [2,3] },
+  { q: "4. Why are fewer subnets of larger sizes preferred?", options: ["Workload placement is simplified","Applications run faster","You are less likely to run out of IP addresses","AWS charges per subnet"], answer: [0,2] },
+  { q: "5. Which of the following is NOT an AWS managed database service?", options: ["Amazon RDS","AWS CodeCommit","Amazon Redshift","Amazon DynamoDB"], answer: [1] },
+  { q: "6. Which statements regarding Amazon VPC are true?", options: ["A public subnet should be used for private resources","Subnets can span Availability Zones","A subnet defines a range of IP addresses in your VPC","A private subnet should be used for resources not accessible from the Internet"], answer: [2,3] },
+  { q: "7. Which of the following is NOT true about Internet gateways?", options: ["They are redundant by default","They allow instances to access the public Internet","They are highly available by default","They have a fixed bandwidth"], answer: [3] },
+  { q: "8. You are building a simple website with a small database. Which EC2 instance family should you consider?", options: ["Storage optimized","General purpose","GPU","Memory optimized"], answer: [1] },
+  { q: "9. Which of the following is NOT true about route tables?", options: ["Each subnet can have a maximum of five route tables","Each VPC is given a route table by default","Route tables can be shared between subnets","Each subnet must be associated with a route table"], answer: [0] },
+  { q: "10. What is Amazon Glacier?", options: ["Block-level storage for backups","Durable storage for databases","Object-level storage for backups","Durable storage for data archiving and backup"], answer: [3] },
+  { q: "11. What EC2 purchase type lets you bid for unused compute capacity?", options: ["On-demand","Spot","Dedicated","Reserved Instances"], answer: [1] },
+  { q: "12. What EC2 purchase type lets you run compute instances on isolated hardware?", options: ["Spot","Reserved Instances","Dedicated","On-demand"], answer: [2] },
+  { q: "13. What is high availability?", options: ["Ensuring that your application has redundant components","Ensuring availability of 99.99%","Ensuring application is never unavailable","Ensuring downtime is minimized"], answer: [0] },
+  { q: "14. What statement best describes Amazon EC2?", options: ["Cloud-based server","Storage service for static content","Fully managed database service","DNS service"], answer: [0] },
+  { q: "15. Which of the following is true about security groups?", options: ["They can be associated only within same AZ","They filter traffic based on TCP, UDP, ICMP","They are stateless","They enforce rules at subnet boundary"], answer: [1] },
+  { q: "16. What EC2 purchase type lets you pay by the hour with no long-term commitments?", options: ["Spot","Dedicated","On-demand","Reserved Instances"], answer: [2] },
+  { q: "17. A virtual machine is much quicker to create and has less overhead than a container.", options: ["True","False"], answer: [1] },
+  { q: "18. When automated backups are turned on for your DB instance, Amazon RDS automatically performs daily snapshots.", options: ["False","True"], answer: [1] },
+  { q: "19. Using __________, you can scale up databases by increasing hardware power.", options: ["vertical scaling","robust scaling","demand scaling","horizontal scaling"], answer: [0] },
+  { q: "20. Using IAM you can:", options: ["Create an AWS account","Create and manage AWS users and groups","Use existing corporate identities","Pay for billed usage","Use permissions to allow or deny access"], answer: [1,2,4] },
+  { q: "21. Following AWS best security practices, the account root user should be used as much as possible.", options: ["True","False"], answer: [1] },
+  { q: "22. Total cost of ownership (TCO) includes direct and indirect costs.", options: ["True","False"], answer: [0] },
+  { q: "23. An EFS volume can be mounted to multiple EC2 instances concurrently.", options: ["True","False"], answer: [0] },
+  { q: "24. To view all categories of instance metadata from within a running instance, which URI should you use?", options: ["https://169.254.169.254/latest/meta-data","https://254.169.254.169/latest/meta-data","http://169.254.169.254/latest/meta-data","http://254.169.254.169/latest/meta-data"], answer: [2] },
+  { q: "25. Many SaaS solutions are __________.", options: ["scalable","None of these","multitenant","community clouds"], answer: [2] },
+  { q: "26. Select the bucket name for the following URL: http://mycontainer.s3.amazonaws.com/AprilStuff/ProjectPlan.docx", options: ["amazonaws","projectplan.docx","AprilStuff","mycontainer"], answer: [3] },
+  { q: "27. The Amazon VPC service allows you to:", options: ["Add another layer of network security using private subnets","Create a network-attached firewall","Define your own network topology"], answer: [0,2] },
+  { q: "28. Using __________, you can scale databases by increasing servers.", options: ["robust scaling","demand scaling","horizontal scaling","vertical scaling"], answer: [2] },
+  { q: "29. Manual database snapshots are kept in:", options: ["Amazon S3","Amazon Glacier","Amazon instance store","An Amazon RDS DB instance"], answer: [0] },
+  { q: "30. If your project requires you to run monthly reports over large datasets, which EC2 purchasing option should you consider?", options: ["On-Demand","Spot","Reserved","Scheduled","Dedicated Hosts"], answer: [3] },
+  { q: "31. _______ is the bare minimum in a high availability solution.", options: ["Multi-region","Multi-account","Multi-VPC","Multi-AZ"], answer: [3] },
+  { q: "32. Problems in a single Availability Zone will not affect other AZs.", options: ["False","True"], answer: [1] },
+  { q: "33. Primary benefit of putting a cache in front of Amazon RDS?", options: ["Increased storage","Increased read speed","Extra security layer","Increased write speed"], answer: [1] },
+  { q: "34. IAM policies may be assigned to IAM roles.", options: ["False","True"], answer: [1] },
+  { q: "35. In Amazon DynamoDB, an attribute is:", options: ["A name-value pair","A collection of items","A collection of attributes"], answer: [0] },
+  { q: "36. Static IPs moved between EC2 instances are called:", options: ["Elastic load balancers","Elastic network interfaces","Elastic IP addresses","Hosted zones"], answer: [2] },
+  { q: "37. Key differences between SQL and NoSQL databases include:", options: ["SQL schemas are dynamic","SQL stores rows/columns, NoSQL uses many models","NoSQL requires all columns","SQL scales vertically, NoSQL horizontally"], answer: [1,3] },
+  { q: "38. A subnet is public or private based on CIDR notation.", options: ["True","False"], answer: [1] },
+  { q: "39. __________ solutions provide hardware and software resources for building applications.", options: ["Infrastructure as a Service","Software as a Service","Platform as a Service","Identification as a Service"], answer: [0] },
+  { q: "40. Data centers are designed to be online at all times.", options: ["False","True"], answer: [0] },
+  { q: "41. AWS Direct Connect is not inherently highly available.", options: ["False","True"], answer: [1] },
+  { q: "42. When a new user is created in IAM:", options: ["All permissions are implicitly denied by default","They can be granted console OR programmatic access but not both","They can be granted both console and programmatic access","They can only be granted console access"], answer: [0,2] },
+  { q: "43. Availability Zones within a region are connected through low-latency links.", options: ["False","True"], answer: [1] },
+  { q: "44. AWS Regions are:", options: ["AWS regional offices","Geographic locations that contain multiple Availability Zones","Clusters of data centers"], answer: [1] },
+  { q: "45. A(n) __________ solution makes all computing hardware resources available, and customers manage the systems.", options: ["Software as a Service","Infrastructure as a Service","Identification as a Service","Platform as a Service"], answer: [1] },
+  { q: "46. Network ACLs are stateful. Security groups are stateless.", options: ["True","False"], answer: [1] },
+  { q: "47. AWS highly recommends provisioning compute resources across __________ Availability Zones.", options: ["Single","Multiple","No"], answer: [1] },
+  { q: "48. Each Availability Zone is designed to be isolated from failures in other AZs.", options: ["True","False"], answer: [0] },
+  { q: "49. __________ act as a firewall for EC2 instances, controlling inbound and outbound traffic.", options: ["IAM groups","Internet gateways","Security groups","Routing tables","Network ACLs"], answer: [2] },
+  { q: "50. An AMI is a template used to launch a:", options: ["EC2 instance","Database instance","S3 bucket"], answer: [0] },
+  { q: "51. Amazon RDS is a managed service.", options: ["False","True"], answer: [1] },
+  { q: "52. Fault tolerance refers to:", options: ["Ability to accommodate growth","Application security","Speed of restoring lost data","Built-in redundancy of components"], answer: [3] },
+  { q: "53. An Amazon Machine Image (AMI) includes:", options: ["Root volume template","Launch permissions","Block device mapping"], answer: [0,1,2] },
+  { q: "54. A cost-effective purchase type for predictable workloads is:", options: ["Spot","Reserved Instances","Dedicated","On-demand"], answer: [1] },
+  { q: "55. Amazon RDS is suitable for applications requiring complex transactions and high durability.", options: ["True","False"], answer: [0] },
+  { q: "56. Amazon Elastic Block Store (EBS) storage:", options: ["Persists independently of instance life","Is ephemeral","Persists two hours after instance termination"], answer: [0] },
+  { q: "57. NAT services enable:", options: ["Private subnet instances to initiate outbound internet traffic","Public subnet instances to initiate outbound traffic","Private subnets to communicate with each other","Private subnets to communicate with public subnets"], answer: [0] },
+  { q: "58. A CIDR notation of 0.0.0.0/24 translates to:", options: ["0.0.0.0 to 0.0.0.255","0.0.0.0 to 255.255.255.255","0.0.0.0 to 0.0.255.255","0.0.0.0 to 0.255.255.255"], answer: [0] }
+];
+
+  let questions = [];
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function loadQuiz() {
+    const quizDiv = document.getElementById("quiz");
+    quizDiv.innerHTML = "";
+
+    questions = JSON.parse(JSON.stringify(originalQuestions));
+
+    if (document.getElementById("shuffleToggle").checked) {
+      shuffleArray(questions);
+    }
+
+    questions.forEach((q, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+
+      let html = `<h3>${q.q}</h3>`;
+      q.options.forEach((opt, i) => {
+        html += `<label><input type="checkbox" name="q${index}" value="${i}"> ${opt}</label>`;
+      });
+
+      html += `<button onclick="checkOne(${index})">Check This Question</button>`;
+      html += `<div class="result" id="r${index}"></div>`;
+
+      div.innerHTML = html;
+      quizDiv.appendChild(div);
+    });
+  }
+
+  function checkOne(index) {
+    const q = questions[index];
+    const selected = Array.from(document.querySelectorAll(`input[name=q${index}]:checked`))
+      .map(cb => parseInt(cb.value));
+
+    const correct = q.answer.slice().sort().toString();
+    const user = selected.sort().toString();
+
+    const result = document.getElementById(`r${index}`);
+    if (correct === user) {
+      result.textContent = "Correct ✔";
+      result.className = "result correct";
+    } else {
+      result.textContent = "Wrong ✖";
+      result.className = "result wrong";
+    }
+  }
+
+  function checkAll() {
+    questions.forEach((_, index) => checkOne(index));
+  }
+
+  loadQuiz();
+</script>
+
+</body>
+</html>
